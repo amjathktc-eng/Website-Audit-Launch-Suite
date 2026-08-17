@@ -1,0 +1,604 @@
+<style>
+  .checklist-wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #111111;
+  }
+
+  .checklist-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .checklist-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #111111;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .checklist-header h1 span {
+    color: #e86c00;
+  }
+
+  .checklist-header p {
+    color: #555555;
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  /* Tracker Card & Stats */
+  .tracker-card {
+    background: #111111;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+
+  .tracker-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .stat-box {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .stat-box span {
+    color: #e86c00;
+    font-weight: 800;
+  }
+
+  .status-badge {
+    background: #222222;
+    border: 1px solid #e86c00;
+    color: #e86c00;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .progress-bg {
+    background: #333333;
+    height: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    background: #e86c00;
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Toolbar / Action Buttons */
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-top: 1px solid #222222;
+    padding-top: 15px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-print { background: #e86c00; color: #ffffff; }
+  .btn-print:hover { background: #d06000; }
+
+  .btn-download { background: #3182ce; color: #ffffff; }
+  .btn-download:hover { background: #2b6cb0; }
+
+  .btn-reset { background: transparent; border: 1px solid #e86c00; color: #e86c00; }
+  .btn-reset:hover { background: #e86c00; color: #ffffff; }
+
+  .btn-wa { background: #25d366; color: #ffffff; }
+  .btn-wa:hover { background: #1eb956; }
+
+  .btn-share { background: #222222; color: #ffffff; border: 1px solid #444444; }
+  .btn-share:hover { background: #333333; }
+
+  /* Filters */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #555555;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+  }
+
+  /* Section Styling */
+  .checklist-section {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-top: 4px solid #111111;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 8px;
+  }
+
+  .task-list { list-style: none; padding: 0; margin: 0; }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px dashed #f0f0f0;
+  }
+
+  .task-item:last-child { border-bottom: none; }
+
+  .task-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #333333;
+    border-radius: 4px;
+    margin-right: 14px;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+
+  .task-item input[type="checkbox"]:checked {
+    background-color: #e86c00;
+    border-color: #e86c00;
+  }
+
+  .task-item input[type="checkbox"]:checked::after {
+    content: "✓";
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .task-label { cursor: pointer; line-height: 1.4; flex-grow: 1; }
+
+  .task-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .task-title { font-weight: 600; font-size: 1rem; color: #111111; }
+
+  .badge-critical {
+    background-color: #fff5f5;
+    color: #c53030;
+    border: 1px solid #feb2b2;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .task-desc { font-size: 0.85rem; color: #666666; margin-top: 2px; display: block; }
+
+  .task-item input[type="checkbox"]:checked + .task-label .task-title {
+    text-decoration: line-through;
+    color: #888888;
+  }
+
+  /* Consultation Banner */
+  .consult-banner {
+    background: #fdf6f0;
+    border: 2px dashed #e86c00;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 30px;
+  }
+
+  .consult-banner h3 { margin: 0 0 8px 0; font-size: 1.2rem; color: #111111; }
+  .consult-banner p { margin: 0 0 15px 0; color: #555555; font-size: 0.95rem; }
+  .btn-consult {
+    background: #111111;
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-block;
+    transition: background 0.2s ease;
+  }
+  .btn-consult:hover { background: #e86c00; }
+
+  /* Print Specific Styles */
+  @media print {
+    body { background: #ffffff; color: #000000; }
+    .action-bar, .filter-bar, .consult-banner, .btn-reset, .btn-print, .btn-wa, .btn-share, .btn-download {
+      display: none !important;
+    }
+    .tracker-card {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #000000;
+      box-shadow: none;
+    }
+    .progress-bg { border: 1px solid #000000; background: #f0f0f0; }
+    .progress-fill { background: #000000 !important; }
+    .checklist-section { border: 1px solid #000000; break-inside: avoid; }
+  }
+</style>
+
+<div class="checklist-wrapper">
+  <div class="checklist-header">
+    <h1>Website Audit & <span>Launch Suite</span></h1>
+    <p>A senior developer & analyst guide to building, connecting, and scaling your web platform.</p>
+  </div>
+
+  <!-- Tracker Card -->
+  <div class="tracker-card">
+    <div class="tracker-stats">
+      <div class="stat-box">Score: <span id="percentage-count">0%</span></div>
+      <div class="stat-box">Status: <span id="readiness-status" class="status-badge">Planning Phase</span></div>
+      <div class="stat-box">Completed: <span id="completed-count">0</span> / <span id="total-count">0</span></div>
+      <div class="stat-box">Pending: <span id="pending-count">0</span></div>
+    </div>
+    <div class="progress-bg">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="btn btn-download" onclick="downloadReport()">📥 Download Audit Report</button>
+      <button class="btn btn-wa" onclick="shareWhatsApp()">💬 WhatsApp</button>
+      <button class="btn btn-share" onclick="shareTwitter()">𝕏 Share Progress</button>
+      <button class="btn btn-reset" onclick="resetChecklist()">Reset All</button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterTasks('all', this)">All Tasks</button>
+    <button class="filter-btn" onclick="filterTasks('pending', this)">Pending Only</button>
+    <button class="filter-btn" onclick="filterTasks('critical', this)">Critical Only</button>
+  </div>
+
+  <!-- Section 1: Brand Foundation -->
+  <div class="checklist-section">
+    <div class="section-title">1. Brand & Domain Strategy</div>
+    <ul class="task-list">
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task1" class="chk-task" onchange="updateProgress()">
+        <label for="task1" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Niche & Target Audience Defined</span></span>
+          <span class="task-desc">Identify market scope, competitor benchmarks, and core customer demographics.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="true">
+        <input type="checkbox" id="task2" class="chk-task" onchange="updateProgress()">
+        <label for="task2" class="task-label">
+          <span class="task-title-wrap">
+            <span class="task-title">Domain Name Purchase & Redirection Strategy</span>
+            <span class="badge-critical">Critical</span>
+          </span>
+          <span class="task-desc">Verify primary domain (.com / .in) and configure redirects for variations (.org, .shop, .online).</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task4" class="chk-task" onchange="updateProgress()">
+        <label for="task4" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Logo & Visual Brand Identity Creation</span></span>
+          <span class="task-desc">Design high-res vector logo, favicon, color palette, and typography standards.</span>
+        </label>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Section 2: Hosting & Architecture -->
+  <div class="checklist-section">
+    <div class="section-title">2. Hosting & Security Architecture</div>
+    <ul class="task-list">
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task5" class="chk-task" onchange="updateProgress()">
+        <label for="task5" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Website Builder / Host Selection</span></span>
+          <span class="task-desc">Select platform (Hostinger, WordPress, GitHub Pages, or Custom Code).</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="true">
+        <input type="checkbox" id="task7" class="chk-task" onchange="updateProgress()">
+        <label for="task7" class="task-label">
+          <span class="task-title-wrap">
+            <span class="task-title">SSL Certificate Activation (HTTPS)</span>
+            <span class="badge-critical">Critical</span>
+          </span>
+          <span class="task-desc">Ensure end-to-end site security, force HTTPS redirection, and prevent SSL warning flags.</span>
+        </label>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Section 3: Design & UI/UX -->
+  <div class="checklist-section">
+    <div class="section-title">3. Design & User Experience</div>
+    <ul class="task-list">
+      <li class="task-item" data-critical="true">
+        <input type="checkbox" id="task8" class="chk-task" onchange="updateProgress()">
+        <label for="task8" class="task-label">
+          <span class="task-title-wrap">
+            <span class="task-title">Responsive Design & Mobile Optimization</span>
+            <span class="badge-critical">Critical</span>
+          </span>
+          <span class="task-desc">Test layouts across mobile screens, tablets, laptops, and wide monitors.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task9" class="chk-task" onchange="updateProgress()">
+        <label for="task9" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Navigation & Page Layout Structure</span></span>
+          <span class="task-desc">Organize clean navigation bar, footer links, Home, About, Services, & Resources pages.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task10" class="chk-task" onchange="updateProgress()">
+        <label for="task10" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Legal & Compliance Pages</span></span>
+          <span class="task-desc">Publish Privacy Policy, Terms of Service, Disclaimer, and Cookie Consent banner.</span>
+        </label>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Section 4: Analytics, Indexing & Ads -->
+  <div class="checklist-section">
+    <div class="section-title">4. Analytics, Webmaster & Monetization</div>
+    <ul class="task-list">
+      <li class="task-item" data-critical="true">
+        <input type="checkbox" id="task11" class="chk-task" onchange="updateProgress()">
+        <label for="task11" class="task-label">
+          <span class="task-title-wrap">
+            <span class="task-title">Google Tag Manager (GTM) Integration</span>
+            <span class="badge-critical">Critical</span>
+          </span>
+          <span class="task-desc">Install GTM container script in head/body to centralize tracking tags.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="true">
+        <input type="checkbox" id="task12" class="chk-task" onchange="updateProgress()">
+        <label for="task12" class="task-label">
+          <span class="task-title-wrap">
+            <span class="task-title">Google Analytics (GA4) Setup</span>
+            <span class="badge-critical">Critical</span>
+          </span>
+          <span class="task-desc">Deploy GA4 property via GTM to monitor visitor traffic and session behavior.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="true">
+        <input type="checkbox" id="task13" class="chk-task" onchange="updateProgress()">
+        <label for="task13" class="task-label">
+          <span class="task-title-wrap">
+            <span class="task-title">Google Search Console Verification & Sitemap</span>
+            <span class="badge-critical">Critical</span>
+          </span>
+          <span class="task-desc">Verify domain ownership and submit sitemap.xml for Google search indexing.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task14" class="chk-task" onchange="updateProgress()">
+        <label for="task14" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Bing Webmaster Tools Integration</span></span>
+          <span class="task-desc">Import site settings from Search Console to index site on Bing and Yahoo.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task15" class="chk-task" onchange="updateProgress()">
+        <label for="task15" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Google AdSense / Monetization Setup</span></span>
+          <span class="task-desc">Apply for AdSense or structure affiliate link placements across content pages.</span>
+        </label>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Section 5: Social Channels & External Feeds -->
+  <div class="checklist-section">
+    <div class="section-title">5. Social Media Integration & Channels</div>
+    <ul class="task-list">
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task16" class="chk-task" onchange="updateProgress()">
+        <label for="task16" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Primary Social Profiles Connected</span></span>
+          <span class="task-desc">Link profile links for LinkedIn, Facebook, Instagram, Twitter (X), and Pinterest.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task17" class="chk-task" onchange="updateProgress()">
+        <label for="task17" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Emerging Platforms & Newsletters</span></span>
+          <span class="task-desc">Connect Bluesky, Threads, Substack newsletter feeds, or Linktree hub.</span>
+        </label>
+      </li>
+      <li class="task-item" data-critical="false">
+        <input type="checkbox" id="task18" class="chk-task" onchange="updateProgress()">
+        <label for="task18" class="task-label">
+          <span class="task-title-wrap"><span class="task-title">Open Graph & Social Share Cards Configured</span></span>
+          <span class="task-desc">Add meta tags (og:image, og:description) so links render rich visual cards when shared.</span>
+        </label>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Consultation Banner -->
+  <div class="consult-banner">
+    <h3>Need Help Completing Your Website Setup?</h3>
+    <p>Get expert technical guidance on business setup, CRM selection, web setup, and GTM integration from Amjathkhan.</p>
+    <a href="https://www.amjathkhan.com/" target="_blank" class="btn-consult">Book a Consultation Call</a>
+  </div>
+</div>
+
+<script>
+  let currentPercentage = 0;
+
+  function updateProgress() {
+    const checkboxes = document.querySelectorAll('.chk-task');
+    const total = checkboxes.length;
+    let completed = 0;
+    const savedStates = {};
+
+    checkboxes.forEach((chk) => {
+      savedStates[chk.id] = chk.checked;
+      if (chk.checked) completed++;
+    });
+
+    const pending = total - completed;
+    currentPercentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    document.getElementById('completed-count').innerText = completed;
+    document.getElementById('total-count').innerText = total;
+    document.getElementById('pending-count').innerText = pending;
+    document.getElementById('percentage-count').innerText = currentPercentage + '%';
+    document.getElementById('progress-bar').style.width = currentPercentage + '%';
+
+    // Update Readiness Status
+    const statusElem = document.getElementById('readiness-status');
+    if (currentPercentage < 40) {
+      statusElem.innerText = 'Planning Phase';
+    } else if (currentPercentage < 75) {
+      statusElem.innerText = 'Development Phase';
+    } else if (currentPercentage < 100) {
+      statusElem.innerText = 'Optimization Phase';
+    } else {
+      statusElem.innerText = '🚀 Ready to Launch!';
+    }
+
+    localStorage.setItem('ak_checklist_state', JSON.stringify(savedStates));
+  }
+
+  function loadProgress() {
+    const savedStates = JSON.parse(localStorage.getItem('ak_checklist_state'));
+    if (savedStates) {
+      Object.keys(savedStates).forEach((id) => {
+        const chk = document.getElementById(id);
+        if (chk) chk.checked = savedStates[id];
+      });
+    }
+    updateProgress();
+  }
+
+  function resetChecklist() {
+    if (confirm('Are you sure you want to reset all progress?')) {
+      const checkboxes = document.querySelectorAll('.chk-task');
+      checkboxes.forEach((chk) => (chk.checked = false));
+      localStorage.removeItem('ak_checklist_state');
+      updateProgress();
+    }
+  }
+
+  function filterTasks(type, btnElem) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btnElem.classList.add('active');
+
+    const items = document.querySelectorAll('.task-item');
+    items.forEach(item => {
+      const chk = item.querySelector('.chk-task');
+      const isCritical = item.getAttribute('data-critical') === 'true';
+
+      if (type === 'all') {
+        item.style.display = 'flex';
+      } else if (type === 'pending') {
+        item.style.display = chk.checked ? 'none' : 'flex';
+      } else if (type === 'critical') {
+        item.style.display = isCritical ? 'flex' : 'none';
+      }
+    });
+  }
+
+  function downloadReport() {
+    let reportText = `=========================================\n`;
+    reportText += `WEBSITE LAUNCH & AUDIT REPORT\n`;
+    reportText += `Website: amjathkhan.com/free-tools\n`;
+    reportText += `Date: ${new Date().toLocaleDateString()}\n`;
+    reportText += `Overall Score: ${currentPercentage}%\n`;
+    reportText += `=========================================\n\n`;
+
+    const sections = document.querySelectorAll('.checklist-section');
+    sections.forEach(sec => {
+      const title = sec.querySelector('.section-title').innerText;
+      reportText += `--- ${title} ---\n`;
+      const tasks = sec.querySelectorAll('.task-item');
+      tasks.forEach(t => {
+        const titleText = t.querySelector('.task-title').innerText;
+        const isDone = t.querySelector('.chk-task').checked ? '[DONE]' : '[PENDING]';
+        reportText += `${isDone} ${titleText}\n`;
+      });
+      reportText += `\n`;
+    });
+
+    const blob = new Blob([reportText], { type: 'text/plain' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Website_Audit_Report_${new Date().toISOString().slice(0,10)}.txt`;
+    link.click();
+  }
+
+  function shareWhatsApp() {
+    const text = encodeURIComponent(`I completed ${currentPercentage}% of my Website Audit Checklist! Check your website launch readiness here: https://www.amjathkhan.com/free-tools`);
+    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+  }
+
+  function shareTwitter() {
+    const text = encodeURIComponent(`My Website Launch Checklist score is ${currentPercentage}%! Audit your web platform here: https://www.amjathkhan.com/free-tools`);
+    window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+  }
+
+  document.addEventListener('DOMContentLoaded', loadProgress);
+</script>
